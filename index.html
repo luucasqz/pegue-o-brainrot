@@ -1,0 +1,91 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pegue o quadrado</title>
+<meta name="claude:search" content="Pegue o Brainrot: um joguinho de arcade para celular: arraste o dedo para mover o Abacaxito Skatino e pegar a Polvina Cartolina em três níveis. Também funciona com o mouse.">
+<style>
+:root{box-sizing:border-box;--bg:#000;--fg:#fff;--arena:#000;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--fg:#fff}}
+:root[data-theme=dark]{--bg:#000;--fg:#fff}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--fg);font:600 18px system-ui,sans-serif;display:flex;flex-direction:column;box-sizing:border-box;padding:12px;gap:10px}
+header{display:flex;justify-content:space-between}
+#arena{border:2px solid #d01f2e;flex:1;min-height:300px;position:relative;background:var(--arena);border-radius:16px;overflow:hidden;touch-action:none}
+canvas{position:absolute;inset:0;width:100%;height:100%}
+#m{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;color:#fff}
+#m[hidden]{display:none}
+#r{margin:0}
+button{width:230px;font:inherit;padding:14px 28px;border:0;border-radius:12px;background:#d01f2e;color:#fff}
+section{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:12px;padding:16px;box-sizing:border-box;color:#fff;text-align:center}
+section[hidden]{display:none}
+h1,h2,p{margin:0}
+button,input{flex-shrink:0}
+input{width:230px;box-sizing:border-box;font:inherit;padding:12px;border-radius:12px;border:0}
+nav{display:flex;gap:8px}nav button{width:auto;padding:10px 16px}
+nav button[aria-pressed=false]{background:#fff3;color:#fff}
+button:disabled{opacity:.5}
+ol{margin:0;padding-left:28px;width:230px;text-align:left;box-sizing:border-box;overflow-wrap:anywhere}
+</style></head><body>
+<header><span id="p">Pontos: 0</span><span id="t">Tempo: --</span></header>
+<div id="arena"><canvas id="c"></canvas><section id="home"><h1>Pegue o Brainrot</h1><button data-ir="niveis">Jogar</button><button data-ir="rank">Ranking</button><button data-ir="apoio" style="position:absolute;left:50%;transform:translateX(-50%);bottom:88px;padding:10px;font-size:15px;background:transparent;border:1px solid #d01f2e">Top Apoiadores</button><button style="position:absolute;left:50%;transform:translateX(-50%);bottom:40px;padding:10px;font-size:15px;background:transparent;border:1px solid #d01f2e" onclick="this.textContent='Chave Pix em breve. Valeu!'">Apoie o jogo!</button><p style="position:absolute;left:12px;right:12px;bottom:14px;font:400 12px system-ui,sans-serif;opacity:.5">Um brainrot criado por @luucasqz</p></section>
+<section id="niveis" hidden><h2>Escolha o nível</h2><button data-n="0">Fácil</button><button data-n="1">Intermediário</button><button data-n="2">Profissional</button><button data-ir="home">Voltar</button></section>
+<section id="apoio" hidden><h2>Top Apoiadores</h2><p id="ainfo"></p><ol id="alista"></ol><button data-ir="home">Voltar</button></section>
+<section id="fim" hidden><h2 id="r"></h2><input id="nome" maxlength="16" placeholder="Seu nome" aria-label="Seu nome"><button id="salvar">Salvar no ranking</button><p id="aviso"></p><button data-ir="niveis">Jogar de novo</button><button data-ir="home">Início</button></section>
+<section id="rank" hidden><h2>Ranking</h2><nav><button data-r="0">Fácil</button><button data-r="1">Médio</button><button data-r="2">Pro</button></nav><p id="info"></p><ol id="lista"></ol><button data-ir="home">Voltar</button></section>
+</div>
+<script>
+// Adicione aqui os apoiadores, ex.: {nome:'Ana',valor:10}
+const APOIADORES=[];
+(()=>{const ler=k=>{try{return JSON.parse(localStorage.getItem('brainrot:'+k))}catch(e){return null}};
+const db={doc:p=>({get:async()=>{const v=ler(p);return{exists:!!v,data:()=>v}},set:async v=>localStorage.setItem('brainrot:'+p,JSON.stringify(v))}),
+collection:c=>({orderBy:campo=>({limit:n=>({get:async()=>{let l=c==='apoiadores'?[...APOIADORES]:[];
+ if(c!=='apoiadores')for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('brainrot:'+c+'/'))l.push(ler(k.slice(9)))}
+ l.sort((a,b)=>b[campo]-a[campo]);return{docs:l.slice(0,n).map(v=>({data:()=>v}))}}})})})};
+window.claude={use:async n=>n==='db'?db:{id:async()=>'local'}}})();
+</script>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i),R=$('r'),P=document.getElementById('p'),T=document.getElementById('t');
+let W,H,j={x:150,y:150},d={x:150,y:150},a={x:60,y:60},pts=0,fim=0,on=false,last=null,nivel=0,troca=0,T0=[50,35,20];
+function size(){W=c.clientWidth;H=c.clientHeight;c.width=W;c.height=H;a.x=Math.min(a.x,W-15);a.y=Math.min(a.y,H-15);draw()}
+function novo(){for(let i=0;i<50;i++){a.x=15+Math.random()*(W-30);a.y=15+Math.random()*(H-30);if(Math.hypot(a.x-j.x,a.y-j.y)>90)break}}
+function draw(){x.clearRect(0,0,W,H);if(!on)return;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='28px system-ui';x.fillText('🐙',a.x,a.y+4);x.font='16px system-ui';x.fillText('🎩',a.x,a.y-13);x.font='34px system-ui';x.fillText('🍍',j.x,j.y-4);x.font='22px system-ui';x.fillText('🛹',j.x,j.y+18)}
+function move(e){const r=c.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};
+ if(last&&on){d.x=Math.max(17,Math.min(W-17,d.x+(p.x-last.x)*1.4));d.y=Math.max(17,Math.min(H-17,d.y+(p.y-last.y)*1.4))}last=p}
+c.onpointerdown=e=>{last=null;c.setPointerCapture(e.pointerId);move(e)};
+c.onpointermove=e=>{if(last)move(e)};
+c.onpointerup=c.onpointercancel=()=>last=null;
+function loop(n){if(!on)return;const s=Math.max(0,(fim-n)/1000);j.x=d.x;j.y=d.y;
+ if(Math.abs(j.x-a.x)<28&&Math.abs(j.y-a.y)<28){pts++;novo();troca=n}
+ else if(nivel>=1&&n-troca>=1000){novo();troca=n}
+ P.textContent='Pontos: '+pts;T.textContent='Tempo: '+Math.ceil(s);draw();
+ if(s>0)requestAnimationFrame(loop);else{on=false;R.textContent='Fim! '+pts+' pontos';$('salvar').disabled=false;$('aviso').textContent='';tela('fim');travar()}}
+function tela(id){if(id)x.clearRect(0,0,W,H);document.querySelectorAll('section').forEach(e=>e.hidden=e.id!==id)}
+document.querySelectorAll('[data-ir]').forEach(e=>e.onclick=()=>{tela(e.dataset.ir);if(e.dataset.ir==='rank')ranking(nivel);if(e.dataset.ir==='apoio')apoiadores()});
+document.querySelectorAll('[data-n]').forEach(e=>e.onclick=()=>{nivel=+e.dataset.n;pts=0;j={x:W/2,y:H/2};d={...j};last=null;novo();on=true;tela('');troca=performance.now();fim=troca+T0[nivel]*1000;P.textContent='Pontos: 0';requestAnimationFrame(loop)});
+const banco=window.claude?window.claude.use('db').catch(()=>null):Promise.resolve(null);
+let pedido=0;
+async function apoiadores(){const I=$('ainfo'),L=$('alista');L.replaceChildren();I.textContent='Carregando…';
+ try{const db=await banco;if(!db){I.textContent='Lista indisponível aqui.';return}
+  const q=await db.collection('apoiadores').orderBy('valor','desc').limit(10).get();L.replaceChildren();
+  I.textContent=q.docs.length?'':'Seja o primeiro a apoiar!';
+  q.docs.forEach(doc=>{const v=doc.data(),li=document.createElement('li');li.textContent=v.nome+': '+Number(v.valor).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});L.append(li)})
+ }catch(e){I.textContent='Não foi possível carregar a lista.'}}
+let fixo=null;
+function trava(n){fixo=n;const i=$('nome');i.value=n;i.readOnly=true;i.style.opacity=.6}
+async function perfil(){const db=await banco;if(!db)throw 0;const u=await window.claude.use('user');if(!u)throw 0;
+ const ref=db.doc('data/users/'+await u.id()+'/perfil');if(!fixo){const q=await ref.get();if(q.exists)trava(q.data().nome);else if(q.metadata&&q.metadata.fromCache)throw 0}return{db,ref}}
+function travar(){perfil().catch(()=>{})}
+async function ranking(n){const meu=++pedido,I=$('info'),L=$('lista');L.replaceChildren();I.textContent='Carregando…';
+ document.querySelectorAll('[data-r]').forEach(e=>e.setAttribute('aria-pressed',+e.dataset.r===n));
+ try{const db=await banco;if(!db){if(meu===pedido)I.textContent='Ranking indisponível aqui.';return}
+  const q=await db.collection('nivel'+n).orderBy('pts','desc').limit(10).get();if(meu!==pedido)return;
+  I.textContent=q.docs.length?'':'Ninguém pontuou ainda.';
+  q.docs.forEach(doc=>{const v=doc.data(),li=document.createElement('li');li.textContent=v.nome+': '+v.pts;L.append(li)})
+ }catch(e){if(meu===pedido)I.textContent='Não foi possível carregar o ranking.'}}
+document.querySelectorAll('[data-r]').forEach(e=>e.onclick=()=>ranking(+e.dataset.r));
+$('salvar').onclick=async()=>{let nome=fixo||$('nome').value.trim();const A=$('aviso'),S=$('salvar');if(!nome){A.textContent='Digite seu nome.';return}
+ S.disabled=true;A.textContent='Salvando…';
+ try{const{db,ref}=await perfil();if(fixo)nome=fixo;else{await ref.set({nome});trava(nome)}
+  await db.doc('nivel'+nivel+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({nome,pts});A.textContent='Pontuação salva!'
+ }catch(e){A.textContent='Não foi possível salvar.';S.disabled=false}};
+addEventListener('resize',size);size();
+</script></body></html>
