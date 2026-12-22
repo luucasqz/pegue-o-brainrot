@@ -39,7 +39,7 @@ ol{margin:0;padding-left:28px;width:230px;text-align:left;box-sizing:border-box;
 (()=>{try{
 firebase.initializeApp({apiKey:"AIzaSyA4vf22iuu8m0aCVowHxzVdI5irgvnzNKs",authDomain:"pegue-o-brainrot.firebaseapp.com",projectId:"pegue-o-brainrot",storageBucket:"pegue-o-brainrot.firebasestorage.app",messagingSenderId:"889174051174",appId:"1:889174051174:web:5d930c4f4567e8ed11a0a7"});
 const db=firebase.firestore(),auth=firebase.auth();
-const user={id:async()=>{await auth.authStateReady();if(!auth.currentUser)await auth.signInAnonymously();return auth.currentUser.uid}};
+const user={id:async()=>{await new Promise((ok,erro)=>{const parar=auth.onAuthStateChanged(()=>{setTimeout(()=>parar());ok()},erro)});if(!auth.currentUser)await auth.signInAnonymously();return auth.currentUser.uid}};
 window.claude={use:async n=>n==='db'?db:user};
 }catch(e){console.error(e)}})();
 </script>
@@ -87,6 +87,6 @@ $('salvar').onclick=async()=>{let nome=fixo||$('nome').value.trim();const A=$('a
  S.disabled=true;A.textContent='Salvando…';
  try{const{db,ref}=await perfil();if(fixo)nome=fixo;else{await ref.set({nome});trava(nome)}
   await db.doc('nivel'+nivel+'/'+Date.now().toString(36)+Math.random().toString(36).slice(2,8)).set({nome,pts});A.textContent='Pontuação salva!'
- }catch(e){A.textContent='Não foi possível salvar.';S.disabled=false}};
+ }catch(e){A.textContent='Não foi possível salvar. '+((e&&(e.code||e.message))||'');S.disabled=false}};
 addEventListener('resize',size);size();
 </script></body></html>
