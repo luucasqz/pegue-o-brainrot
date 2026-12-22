@@ -1,6 +1,6 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pegue o quadrado</title>
+<title>Pegue o Brainrot</title>
 <meta name="claude:search" content="Pegue o Brainrot: um joguinho de arcade para celular: arraste o dedo para mover o Abacaxito Skatino e pegar a Polvina Cartolina em três níveis. Também funciona com o mouse.">
 <style>
 :root{box-sizing:border-box;--bg:#000;--fg:#fff;--arena:#000;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -32,15 +32,16 @@ ol{margin:0;padding-left:28px;width:230px;text-align:left;box-sizing:border-box;
 <section id="fim" hidden><h2 id="r"></h2><input id="nome" maxlength="16" placeholder="Seu nome" aria-label="Seu nome"><button id="salvar">Salvar no ranking</button><p id="aviso"></p><button data-ir="niveis">Jogar de novo</button><button data-ir="home">Início</button></section>
 <section id="rank" hidden><h2>Ranking</h2><nav><button data-r="0">Fácil</button><button data-r="1">Médio</button><button data-r="2">Pro</button></nav><p id="info"></p><ol id="lista"></ol><button data-ir="home">Voltar</button></section>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// Adicione aqui os apoiadores, ex.: {nome:'Ana',valor:10}
-const APOIADORES=[];
-(()=>{const ler=k=>{try{return JSON.parse(localStorage.getItem('brainrot:'+k))}catch(e){return null}};
-const db={doc:p=>({get:async()=>{const v=ler(p);return{exists:!!v,data:()=>v}},set:async v=>localStorage.setItem('brainrot:'+p,JSON.stringify(v))}),
-collection:c=>({orderBy:campo=>({limit:n=>({get:async()=>{let l=c==='apoiadores'?[...APOIADORES]:[];
- if(c!=='apoiadores')for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('brainrot:'+c+'/'))l.push(ler(k.slice(9)))}
- l.sort((a,b)=>b[campo]-a[campo]);return{docs:l.slice(0,n).map(v=>({data:()=>v}))}}})})})};
-window.claude={use:async n=>n==='db'?db:{id:async()=>'local'}}})();
+(()=>{try{
+firebase.initializeApp({apiKey:"AIzaSyA4vf22iuu8m0aCVowHxzVdI5irgvnzNKs",authDomain:"pegue-o-brainrot.firebaseapp.com",projectId:"pegue-o-brainrot",storageBucket:"pegue-o-brainrot.firebasestorage.app",messagingSenderId:"889174051174",appId:"1:889174051174:web:5d930c4f4567e8ed11a0a7"});
+const db=firebase.firestore(),auth=firebase.auth();
+const user={id:async()=>{await auth.authStateReady();if(!auth.currentUser)await auth.signInAnonymously();return auth.currentUser.uid}};
+window.claude={use:async n=>n==='db'?db:user};
+}catch(e){console.error(e)}})();
 </script>
 <script>
 const c=document.getElementById('c'),x=c.getContext('2d'),$=i=>document.getElementById(i),R=$('r'),P=document.getElementById('p'),T=document.getElementById('t');
